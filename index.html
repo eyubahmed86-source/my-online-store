@@ -4,172 +4,169 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>متجر إلكتروني متكامل مع لوحة التحكم</title>
-    <!-- استدعاء أيقونات FontAwesome -->
+    <!-- FontAwesome للأيقونات -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ربط ملف التنسيق الخارجي -->
     <link rel="stylesheet" href="style.css">
-    <style>
-        /* تنسيقات إضافية خاصة بلوحة التحكم وأزرار الإدارة */
-        .admin-btn {
-            background-color: #000; color: #ffcc00; border: none;
-            padding: 10px 20px; font-weight: bold; border-radius: 5px;
-            cursor: pointer; margin-right: 15px; font-size: 14px;
-            display: flex; align-items: center; gap: 8px;
-        }
-        .delete-btn {
-            background-color: #ff3330; color: white; border: none;
-            padding: 8px 10px; border-radius: 4px; cursor: pointer;
-            font-size: 12px; margin-top: 12px; width: 100%;
-            font-weight: bold; display: flex; align-items: center;
-            justify-content: center; gap: 5px;
-        }
-        .delete-btn:hover { background-color: #cc0000; }
-        
-        /* نافذة لوحة التحكم المنبثقة */
-        .modal {
-            display: none; position: fixed; top: 0; left: 0;
-            width: 100%; height: 100%; background: rgba(0,0,0,0.6);
-            justify-content: center; align-items: center; z-index: 1000;
-        }
-        .modal-content {
-            background: white; padding: 30px; border-radius: 8px;
-            width: 400px; max-width: 90%; direction: rtl;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        }
-        .modal-content h3 { margin-bottom: 20px; color: #000; border-bottom: 2px solid #ffcc00; padding-bottom: 8px; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 5px; font-size: 14px; font-weight: bold; }
-        .form-group input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; outline: none; }
-        .form-group input:focus { border-color: #ffcc00; }
-        .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
-        .btn-submit { background: #00bfff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        .btn-close { background: #aaa; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-    </style>
 </head>
 <body>
 
-    <!-- الهيدر العلوي والشعار والبحث -->
+    <!-- الشريط العلوي (Header) -->
     <header>
-        <div class="top-header">
+        <div class="header-container">
             <div class="logo">
-                <span class="logo-box">H</span>
+                <span class="logo-icon">H</span>
                 <div class="logo-text">
-                    <strong>اكتشف شيء جديد</strong>
-                    <small>المتجر الموثوق والخيارات الذكية</small>
+                    <h3>اكتشف شيء جديد</h3>
+                    <p>المتجر الموثوق والخيارات الذكية</p>
                 </div>
             </div>
-            
-            <div class="search-box">
+            <div class="search-bar">
                 <input type="text" placeholder="أنا أبحث عن...">
-                <button type="button">بحث</button>
+                <button>بحث</button>
             </div>
-
-            <div class="header-icons">
-                <!-- زر فتح لوحة التحكم -->
+            <div class="header-actions">
                 <button class="admin-btn" onclick="toggleModal(true)">
                     <i class="fa-solid fa-gear"></i> لوحة التحكم
                 </button>
-                
-                <div class="icon-item">
-                    <i class="fa-regular fa-user"></i>
+                <div class="user-profile">
+                    <i class="fa-solid fa-user"></i>
                     <span>تسجيل الدخول</span>
                 </div>
-                <div class="icon-item">
+                <div class="cart-icon">
                     <i class="fa-solid fa-basket-shopping"></i>
-                    <span class="badge">0</span>
+                    <span class="cart-count">0</span>
                 </div>
             </div>
         </div>
+    </header>
 
-        <!-- شريط التنقل الرئيسي -->
-        <nav class="main-nav">
-            <ul>
-                <li><a href="#" class="active"><i class="fa-solid fa-bars"></i> التسوق حسب الأقسام</a></li>
-                <li><a href="#">الرئيسية</a></li>
+    <!-- شريط التنقل (Navbar) -->
+    <nav>
+        <div class="nav-container">
+            <div class="menu-toggle">
+                <i class="fa-solid fa-bars"></i>
+                <span>التسوق حسب الأقسام</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active">الرئيسية</a></li>
                 <li><a href="#">المتجر</a></li>
                 <li><a href="#">صفحات</a></li>
                 <li><a href="#">حسابنا</a></li>
                 <li><a href="#">اتصل بنا</a></li>
             </ul>
-        </nav>
-    </header>
+        </div>
+    </nav>
 
-    <!-- نافذة لوحة التحكم المنبثقة (إضافة منتج) -->
-    <div class="modal" id="adminModal">
-        <div class="modal-content">
-            <h3>إضافة منتج جديد</h3>
+    <!-- البانر الإعلاني (Hero Section) -->
+    <section class="hero-section">
+        <div class="hero-container">
+            <!-- العروض الجانبية الصغرى -->
+            <div class="side-banners">
+                <div class="mini-banner bg-purple">
+                    <span class="badge">20% خصم</span>
+                    <h4>حقيبة جلد الجنسين</h4>
+                    <p>جودة عالية وتصميم عصري</p>
+                </div>
+                <div class="mini-banner bg-gray">
+                    <span class="badge badge-red">40% خصم</span>
+                    <h4>أجهزة + 32 جيجابايت</h4>
+                    <p>مجموعة من أفضل الأجهزة الذكية</p>
+                </div>
+            </div>
+            <!-- البانر الرئيسي الكبير -->
+            <div class="main-banner">
+                <div class="banner-content">
+                    <span class="limited-tag">حملة محدودة</span>
+                    <h1>لحاف فيبر <br>عرض خاص لك <br>لغرفة النوم <span class="price-highlight">500 ريال</span></h1>
+                    <button class="shop-now">تسوق الآن</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- مميزات المتجر (Features) -->
+    <section class="features-section">
+        <div class="features-container">
+            <div class="feature-item">
+                <i class="fa-solid fa-rocket"></i>
+                <div>
+                    <h4>توصيل مجاني</h4>
+                    <p>للطلبات فوق 500 ريال</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-rotate-left"></i>
+                <div>
+                    <h4>إرجاع خلال 30 يوماً</h4>
+                    <p>استرداد مرن وسريع</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-credit-card"></i>
+                <div>
+                    <h4>دفع آمن</h4>
+                    <p>حماية مشفرة 100%</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-headset"></i>
+                <div>
+                    <h4>دعم 24/7</h4>
+                    <p>خدمة عملاء مستمرة</p>
+                </div>
+            </div>
+            <div class="feature-item">
+                <i class="fa-solid fa-gift"></i>
+                <div>
+                    <h4>خدمة الهدايا</h4>
+                    <p>تغليف مجاني وبكل حب</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم المنتجات الديناميكي -->
+    <main class="products-section">
+        <div class="section-title">
+            <h3>صفقات اليوم</h3>
+            <a href="#" class="view-all">عرض الكل</a>
+        </div>
+        <!-- سيتم جلب وعرض الكروت هنا بواسطة الجافاسكربت -->
+        <div class="products-grid" id="products-container">
+            <p style="text-align: center; grid-column: 1/-1; padding: 20px;">جاري تحميل المنتجات من جدول Google Sheets...</p>
+        </div>
+    </main>
+
+    <!-- النافذة المنبثقة للوحة التحكم (Admin Modal) -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-plus"></i> إضافة منتج جديد إلى المتجر</h3>
+                <span class="close-modal" onclick="toggleModal(false)">&times;</span>
+            </div>
             <form id="addProductForm" onsubmit="handleFormSubmit(event)">
                 <div class="form-group">
-                    <label>اسم المنتج:</label>
-                    <input type="text" id="prodTitle" required placeholder="مثال: آيفون 15 برو">
+                    <label for="prodTitle">اسم المنتج:</label>
+                    <input type="text" id="prodTitle" required placeholder="مثال: لحاف غرفة نوم قطني">
                 </div>
                 <div class="form-group">
-                    <label>رابط صورة المنتج (رابط مباشر):</label>
+                    <label for="prodImage">رابط صورة المنتج (URL مباشر):</label>
                     <input type="url" id="prodImage" required placeholder="https://example.com/image.jpg">
                 </div>
                 <div class="form-group">
-                    <label>السعر الحالي (ريال):</label>
-                    <input type="number" id="prodPrice" required placeholder="1200">
+                    <label for="prodPrice">السعر الحالي (ريال):</label>
+                    <input type="number" id="prodPrice" required placeholder="مثال: 500">
                 </div>
                 <div class="form-group">
-                    <label>السعر القديم قبل الخصم (اختياري):</label>
-                    <input type="number" id="prodOldPrice" placeholder="1500">
+                    <label for="prodOldPrice">السعر القديم قبل الخصم (اختياري):</label>
+                    <input type="number" id="prodOldPrice" placeholder="مثال: 750">
                 </div>
-                <div class="form-actions">
-                    <button type="button" class="btn-close" onclick="toggleModal(false)">إلغاء</button>
-                    <button type="submit" class="btn-submit">تأكيد الإضافة</button>
-                </div>
+                <button type="submit" class="submit-btn">تأكيد وإضافة المنتج</button>
             </form>
         </div>
     </div>
 
-    <!-- البانر الرئيسي والعروض الجانبية -->
-    <main class="hero-container">
-        <div class="main-slider">
-            <div class="slider-content">
-                <span class="tag">حملة محدودة</span>
-                <h1>لحاف فيبر <br> عرض خاص لك <br> لغرفة النوم <span class="price">500 ريال</span></h1>
-                <a href="#" class="btn-shop">تسوق الآن</a>
-            </div>
-        </div>
-        
-        <div class="side-banners">
-            <div class="side-card purple-card">
-                <span class="discount">20% خصم</span>
-                <h3>حقيبة جلد الجنسين</h3>
-                <p>جودة عالية وتصميم عصري</p>
-            </div>
-            <div class="side-card white-card">
-                <span class="discount red-tag">40% خصم</span>
-                <h3>أجهزة + 32 جيجابايت</h3>
-                <p>مجموعة من أفضل الأجهزة الذكية</p>
-            </div>
-        </div>
-    </main>
-
-    <!-- شريط الميزات المميزة -->
-    <section class="features-bar">
-        <div class="feature-item"><i class="fa-solid fa-rocket"></i><div><h4>توصيل مجاني</h4><p>للطالبات فوق 500 ريال</p></div></div>
-        <div class="feature-item"><i class="fa-solid fa-rotate-left"></i><div><h4>إرجاع خلال 30 يوماً</h4><p>استرداد مرن وسريع</p></div></div>
-        <div class="feature-item"><i class="fa-solid fa-credit-card"></i><div><h4>دفع آمن</h4><p>حماية مشفرة 100%</p></div></div>
-        <div class="feature-item"><i class="fa-solid fa-headset"></i><div><h4>دعم 24/7</h4><p>خدمة عملاء مستمرة</p></div></div>
-        <div class="feature-item"><i class="fa-solid fa-gift"></i><div><h4>خدمة الهدايا</h4><p>تغليف مجاني وبكل حب</p></div></div>
-    </section>
-
-    <!-- قسم المنتجات وجلب البيانات التلقائي -->
-    <section class="flash-sale">
-        <div class="section-title">
-            <h3>صفقات اليوم</h3>
-            <div class="countdown">تزامن حي مباشر مع Google Sheets</div>
-            <a href="#" class="view-all">عرض الكل</a>
-        </div>
-
-        <!-- الحاوية المخصصة لعرض كروت المنتجات -->
-        <div class="products-grid" id="products-container">
-            <p style="text-align: center; grid-column: 1/-1; padding: 30px; font-weight: bold;">جاري جلب المنتجات المحدثة من الجدول...</p>
-        </div>
-    </section>
-
-    <!-- البرمجة والربط (JavaScript) -->
     <!-- البرمجة والربط المطور (JavaScript) -->
     <script>
         // ================= CONFIGURATION =================
@@ -180,7 +177,7 @@
             document.getElementById('adminModal').style.display = show ? 'flex' : 'none';
         }
 
-        // 1. دالة جلب وعرض المنتجات مباشرة من السكربت الآمن
+        // 1. دالة جلب وعرض المنتجات مباشرة من السكربت المطور
         async function loadProducts() {
             try {
                 const response = await fetch(APPS_SCRIPT_URL);
