@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر إلكتروني متكامل مع لوحة التحكم</title>
+    <!-- استدعاء أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* تنسيقات إضافية خاصة بلوحة التحكم وأزرار الإدارة */
+        .admin-btn {
+            background-color: #000; color: #ffcc00; border: none;
+            padding: 10px 20px; font-weight: bold; border-radius: 5px;
+            cursor: pointer; margin-right: 15px; font-size: 14px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .delete-btn {
+            background-color: #ff3330; color: white; border: none;
+            padding: 8px 10px; border-radius: 4px; cursor: pointer;
+            font-size: 12px; margin-top: 12px; width: 100%;
+            font-weight: bold; display: flex; align-items: center;
+            justify-content: center; gap: 5px;
+        }
+        .delete-btn:hover { background-color: #cc0000; }
+        
+        /* نافذة لوحة التحكم المنبثقة */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.6);
+            justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-content {
+            background: white; padding: 30px; border-radius: 8px;
+            width: 400px; max-width: 90%; direction: rtl;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .modal-content h3 { margin-bottom: 20px; color: #000; border-bottom: 2px solid #ffcc00; padding-bottom: 8px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 14px; font-weight: bold; }
+        .form-group input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; outline: none; }
+        .form-group input:focus { border-color: #ffcc00; }
+        .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+        .btn-submit { background: #00bfff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-close { background: #aaa; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر العلوي والشعار والبحث -->
+    <header>
+        <div class="top-header">
+            <div class="logo">
+                <span class="logo-box">H</span>
+                <div class="logo-text">
+                    <strong>اكتشف شيء جديد</strong>
+                    <small>المتجر الموثوق والخيارات الذكية</small>
+                </div>
+            </div>
+            
+            <div class="search-box">
+                <input type="text" placeholder="أنا أبحث عن...">
+                <button type="button">بحث</button>
+            </div>
+
+            <div class="header-icons">
+                <!-- زر فتح لوحة التحكم -->
+                <button class="admin-btn" onclick="toggleModal(true)">
+                    <i class="fa-solid fa-gear"></i> لوحة التحكم
+                </button>
+                
+                <div class="icon-item">
+                    <i class="fa-regular fa-user"></i>
+                    <span>تسجيل الدخول</span>
+                </div>
+                <div class="icon-item">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                    <span class="badge">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- شريط التنقل الرئيسي -->
+        <nav class="main-nav">
+            <ul>
+                <li><a href="#" class="active"><i class="fa-solid fa-bars"></i> التسوق حسب الأقسام</a></li>
+                <li><a href="#">الرئيسية</a></li>
+                <li><a href="#">المتجر</a></li>
+                <li><a href="#">صفحات</a></li>
+                <li><a href="#">حسابنا</a></li>
+                <li><a href="#">اتصل بنا</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- نافذة لوحة التحكم المنبثقة (إضافة منتج) -->
+    <div class="modal" id="adminModal">
+        <div class="modal-content">
+            <h3>إضافة منتج جديد</h3>
+            <form id="addProductForm" onsubmit="handleFormSubmit(event)">
+                <div class="form-group">
+                    <label>اسم المنتج:</label>
+                    <input type="text" id="prodTitle" required placeholder="مثال: آيفون 15 برو">
+                </div>
+                <div class="form-group">
+                    <label>رابط صورة المنتج (رابط مباشر):</label>
+                    <input type="url" id="prodImage" required placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="form-group">
+                    <label>السعر الحالي (ريال):</label>
+                    <input type="number" id="prodPrice" required placeholder="1200">
+                </div>
+                <div class="form-group">
+                    <label>السعر القديم قبل الخصم (اختياري):</label>
+                    <input type="number" id="prodOldPrice" placeholder="1500">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-close" onclick="toggleModal(false)">إلغاء</button>
+                    <button type="submit" class="btn-submit">تأكيد الإضافة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- البانر الرئيسي والعروض الجانبية -->
+    <main class="hero-container">
+        <div class="main-slider">
+            <div class="slider-content">
+                <span class="tag">حملة محدودة</span>
+                <h1>لحاف فيبر <br> عرض خاص لك <br> لغرفة النوم <span class="price">500 ريال</span></h1>
+                <a href="#" class="btn-shop">تسوق الآن</a>
+            </div>
+        </div>
+        
+        <div class="side-banners">
+            <div class="side-card purple-card">
+                <span class="discount">20% خصم</span>
+                <h3>حقيبة جلد الجنسين</h3>
+                <p>جودة عالية وتصميم عصري</p>
+            </div>
+            <div class="side-card white-card">
+                <span class="discount red-tag">40% خصم</span>
+                <h3>أجهزة + 32 جيجابايت</h3>
+                <p>مجموعة من أفضل الأجهزة الذكية</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- شريط الميزات المميزة -->
+    <section class="features-bar">
+        <div class="feature-item"><i class="fa-solid fa-rocket"></i><div><h4>توصيل مجاني</h4><p>للطالبات فوق 500 ريال</p></div></div>
+        <div class="feature-item"><i class="fa-solid fa-rotate-left"></i><div><h4>إرجاع خلال 30 يوماً</h4><p>استرداد مرن وسريع</p></div></div>
+        <div class="feature-item"><i class="fa-solid fa-credit-card"></i><div><h4>دفع آمن</h4><p>حماية مشفرة 100%</p></div></div>
+        <div class="feature-item"><i class="fa-solid fa-headset"></i><div><h4>دعم 24/7</h4><p>خدمة عملاء مستمرة</p></div></div>
+        <div class="feature-item"><i class="fa-solid fa-gift"></i><div><h4>خدمة الهدايا</h4><p>تغليف مجاني وبكل حب</p></div></div>
+    </section>
+
+    <!-- قسم المنتجات وجلب البيانات التلقائي -->
+    <section class="flash-sale">
+        <div class="section-title">
+            <h3>صفقات اليوم</h3>
+            <div class="countdown">تزامن حي مباشر مع Google Sheets</div>
+            <a href="#" class="view-all">عرض الكل</a>
+        </div>
+
+        <!-- الحاوية المخصصة لعرض كروت المنتجات -->
+        <div class="products-grid" id="products-container">
+            <p style="text-align: center; grid-column: 1/-1; padding: 30px; font-weight: bold;">جاري جلب المنتجات المحدثة من الجدول...</p>
+        </div>
+    </section>
+
+    <!-- البرمجة والربط (JavaScript) -->
+    <!-- البرمجة والربط المطور (JavaScript) -->
+    <script>
+        // ================= CONFIGURATION =================
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw2zNWTzeZ7Xww1XgRf5wFJIPjRmj__xDBU8gzjtIi42e72Gx6q0oi7p3d4c7D0EwnFKA/exec';
+        // =================================================
+
+        function toggleModal(show) {
+            document.getElementById('adminModal').style.display = show ? 'flex' : 'none';
+        }
+
+        // 1. دالة جلب وعرض المنتجات مباشرة من السكربت الآمن
+        async function loadProducts() {
+            try {
+                const response = await fetch(APPS_SCRIPT_URL);
+                const data = await response.json();
+                
+                const container = document.getElementById('products-container');
+                container.innerHTML = ''; 
+
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<p style="text-align:center; grid-column:1/-1; padding:20px;">لا توجد منتجات معروضة حالياً بالجدول. اضغط على لوحة التحكم لإضافة أول منتج!</p>';
+                    return;
+                }
+
+                data.forEach(item => {
+                    const title = item.title || 'منتج بدون اسم';
+                    const image = item.image || 'https://via.placeholder.com/150x200?text=No+Image';
+                    const currentPrice = item.currentPrice || '0';
+                    const oldPrice = item.oldPrice || '';
+
+                    const productCard = document.createElement('div');
+                    productCard.className = 'product-card';
+                    
+                    productCard.innerHTML = `
+                        <div class="product-img"><img src="${image}" alt="${title}"></div>
+                        <div class="product-info">
+                            <h4>${title}</h4>
+                            <div class="stars">⭐⭐⭐⭐⭐</div>
+                            <div class="price-box">
+                                <span class="current-price">${currentPrice} ريال</span>
+                                ${oldPrice ? `<span class="old-price">${oldPrice} ريال</span>` : ''}
+                            </div>
+                            <button class="delete-btn" onclick="deleteProduct('${title}')">
+                                <i class="fa-solid fa-trash"></i> مسح المنتج
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(productCard);
+                });
+            } catch (error) {
+                console.error(error);
+                document.getElementById('products-container').innerHTML = '<p style="color:red; text-align:center; grid-column:1/-1; padding:20px;">حدث خطأ في الاتصال بالسكربت. تأكد من عمل "إصدار جديد" أثناء النشر.</p>';
+            }
+        }
+
+        // 2. دالة إرسال منتج جديد لحفظه بالجدول
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const newProduct = {
+                action: "add",
+                title: document.getElementById('prodTitle').value,
+                image: document.getElementById('prodImage').value,
+                currentPrice: document.getElementById('prodPrice').value,
+                oldPrice: document.getElementById('prodOldPrice').value
+            };
+
+            toggleModal(false);
+            document.getElementById('products-container').innerHTML = '<p style="text-align: center; grid-column: 1/-1; font-weight:bold; padding:20px;">جاري حفظ المنتج وتحديث الواجهة...</p>';
+
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newProduct)
+                });
+                
+                setTimeout(loadProducts, 2000);
+                document.getElementById('addProductForm').reset();
+            } catch (error) {
+                alert('فشلت عملية الإضافة');
+                loadProducts();
+            }
+        }
+
+        // 3. دالة حذف المنتج بناءً على الاسم المختار
+        async function deleteProduct(title) {
+            if(!confirm(`هل تريد بالتأكيد حذف منتج "${title}"؟`)) return;
+
+            document.getElementById('products-container').innerHTML = '<p style="text-align: center; grid-column: 1/-1; font-weight:bold; padding:20px;">جاري الحذف من الجدول...</p>';
+
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: "delete", title: title })
+                });
+
+                setTimeout(loadProducts, 2000);
+            } catch (error) {
+                alert('فشلت عملية الحذف');
+                loadProducts();
+            }
+        }
+
+        window.onload = loadProducts;
+    </script>
+</body>
+</html>
